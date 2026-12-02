@@ -1,0 +1,678 @@
+{
+ "schema": 1,
+ "generated_at": "2026-12-03T08:04:17+09:00",
+ "tz": "Asia/Tokyo",
+ "wallet": "BPWedW12SvZycrBNQ61G9bN3Lo8itGxCGHzzjTmQZz9M",
+ "mode": "LIVE",
+ "level": "L2",
+ "session": {
+  "text": "Night window 22:00–06:30 JST",
+  "daytime_override_until": null,
+  "night_window": [
+   "22:00",
+   "06:30"
+  ]
+ },
+ "regime": {
+  "mode": "RED",
+  "reason": "sticky: calm 527/30 min, F&G 12.0",
+  "ts": "2026-12-03T07:58:38+09:00",
+  "btc_pct": 0.08453657052041041,
+  "sol_pct": -0.3115047214616973
+ },
+ "desk": {
+  "last_heartbeat": "2026-12-03T08:01:35+09:00",
+  "alive": false
+ },
+ "ticket": {
+  "target_usd": 10,
+  "min_usd": 7,
+  "max_usd": 25,
+  "bracket_deposit_usd": 10.3
+ },
+ "fees": {
+  "swap_bps": 10.0,
+  "new_token_swap_bps": 50.0,
+  "trigger_bps": 35.0,
+  "exit_mode": "otoco"
+ },
+ "pnl_today": {
+  "usd": 0,
+  "closed": 0,
+  "wins": 0,
+  "losses": 0,
+  "open": 0
+ },
+ "counters": {
+  "scope": "today (since 00:00 JST)",
+  "scanned": 244,
+  "filtered": 240,
+  "waiting": 4,
+  "bought": 0,
+  "blocked": 3
+ },
+ "agents": [
+  {
+   "id": "01-chief",
+   "name": "Chief",
+   "last_active": "2026-12-03T07:58:38+09:00",
+   "age_s": 339,
+   "active": true
+  },
+  {
+   "id": "02-scanner",
+   "name": "Scanner",
+   "last_active": "2026-12-03T08:01:36+09:00",
+   "age_s": 161,
+   "active": true
+  },
+  {
+   "id": "03-auditor",
+   "name": "Auditor",
+   "last_active": "2026-12-03T06:54:51+09:00",
+   "age_s": 4166,
+   "active": false
+  },
+  {
+   "id": "04-holder",
+   "name": "Holder Watch",
+   "last_active": "2026-12-03T06:54:51+09:00",
+   "age_s": 4166,
+   "active": false
+  },
+  {
+   "id": "05-social",
+   "name": "Social",
+   "last_active": null,
+   "age_s": null,
+   "active": false
+  },
+  {
+   "id": "06-analyst",
+   "name": "Analyst",
+   "last_active": "2026-12-03T06:54:51+09:00",
+   "age_s": 4166,
+   "active": false
+  },
+  {
+   "id": "07-skeptic",
+   "name": "Skeptic",
+   "last_active": "2026-12-03T06:54:51+09:00",
+   "age_s": 4166,
+   "active": false
+  },
+  {
+   "id": "08-sizer",
+   "name": "Sizer",
+   "last_active": null,
+   "age_s": null,
+   "active": false
+  },
+  {
+   "id": "09-executor",
+   "name": "Executor",
+   "last_active": null,
+   "age_s": null,
+   "active": false
+  },
+  {
+   "id": "10-guard",
+   "name": "Guard",
+   "last_active": "2026-12-03T08:01:35+09:00",
+   "age_s": 162,
+   "active": true
+  },
+  {
+   "id": "11-copy",
+   "name": "Copy",
+   "last_active": null,
+   "age_s": null,
+   "active": false
+  },
+  {
+   "id": "12-scribe",
+   "name": "Scribe",
+   "last_active": "2026-12-03T08:00:57+09:00",
+   "age_s": 200,
+   "active": true
+  }
+ ],
+ "perps": {
+  "enabled": false,
+  "agents": [
+   "P1 Regime",
+   "P2 Funding",
+   "P3 Flow",
+   "P4 Liquidation",
+   "P5 Sizer",
+   "P6 Guard"
+  ]
+ },
+ "trades": [
+  {
+   "ts": "2026-12-02T05:25:39+09:00",
+   "ts_basis": "journal",
+   "side": "sell",
+   "symbol": "JUP",
+   "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "usd": 2.0004,
+   "tokens": 8.113616,
+   "price": 0.24654851794810106,
+   "signature": "4Tw55B7vUP1jfzLPDZAFz1z4y7xu5scQvTgTLp4tZC5k8kfxxT7Biiu5J4EQLiARCRpoyuwxYPbDfVj7HNXVyUSF",
+   "test": true,
+   "source": "TEST9"
+  },
+  {
+   "ts": "2026-12-02T05:23:40+09:00",
+   "ts_basis": "journal",
+   "side": "buy",
+   "symbol": "JUP",
+   "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "usd": 2.0,
+   "tokens": 8.113616,
+   "price": 0.24649921810448017,
+   "signature": "3ChAovr6g15VnkQnCWt8uWdpaiJVVHppUbwxL9btXy2MKJbnQooK6VsV97p3TPHRXe7UbzobwsYJBeKW9YVXxgg3",
+   "test": true,
+   "source": "TEST9"
+  }
+ ],
+ "tokens": [
+  {
+   "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "symbol": "JUP",
+   "kind": "traded"
+  },
+  {
+   "mint": "HahFpSXYv7QEEw683m3EfF4C4RVpsajTbHT7Uk7ipump",
+   "symbol": "SAVPIR",
+   "kind": "scanned",
+   "verdict": "KILL",
+   "scanned_at": "2026-12-03T08:01:36+09:00",
+   "liquidity_usd": null
+  },
+  {
+   "mint": "Ewrf97p697GMUZ5xEFaveg7sEgUAkuXLbNP713hmeaL2",
+   "symbol": "Ewrf…eaL2",
+   "kind": "scanned",
+   "verdict": "WAIT",
+   "scanned_at": "2026-12-03T08:01:34+09:00",
+   "liquidity_usd": 22972.02
+  },
+  {
+   "mint": "HX5byNQkKVEn4kK8VikXaNayvTmfykjbpo3tk8MRpump",
+   "symbol": "BUFF",
+   "kind": "scanned",
+   "verdict": "KILL",
+   "scanned_at": "2026-12-03T08:01:12+09:00",
+   "liquidity_usd": null
+  },
+  {
+   "mint": "4d92LN64zd3U8mgQB3vWJb8gNejH4eCDHmEt1aSq7xYb",
+   "symbol": "BUFFETT",
+   "kind": "scanned",
+   "verdict": "KILL",
+   "scanned_at": "2026-12-03T08:00:08+09:00",
+   "liquidity_usd": 29923.84
+  },
+  {
+   "mint": "6dsryDSxzioGoqnPqqbJeqqF3dDk5DpzqsFnntujpump",
+   "symbol": "KRUSTY",
+   "kind": "scanned",
+   "verdict": "KILL",
+   "scanned_at": "2026-12-03T07:56:07+09:00",
+   "liquidity_usd": 6239.16
+  },
+  {
+   "mint": "A19LkMD1iUgGHKUf9asjLQhuLXtcWWJe9ox5wUmWyQXd",
+   "symbol": "Democat",
+   "kind": "scanned",
+   "verdict": "KILL",
+   "scanned_at": "2026-12-03T07:56:05+09:00",
+   "liquidity_usd": 28761.01
+  },
+  {
+   "mint": "Pre2ce4UVGe12icCHmg8Q1DLg2pYoQ6688ewYB1dnFZ",
+   "symbol": "HIGGSFIELD",
+   "kind": "scanned",
+   "verdict": "KILL",
+   "scanned_at": "2026-12-03T07:55:03+09:00",
+   "liquidity_usd": 367849.45
+  },
+  {
+   "mint": "Gr7HvaHUTkvrg5qkybcMjzsGQF6ZVGfdGv77VVRgHDjr",
+   "symbol": "AGI",
+   "kind": "scanned",
+   "verdict": "KILL",
+   "scanned_at": "2026-12-03T07:48:26+09:00",
+   "liquidity_usd": 17387.72
+  },
+  {
+   "mint": "28CoAAKtB37cuEmQqLfEffB2ckkUj56p4WcN5ds8pump",
+   "symbol": "MAGA",
+   "kind": "scanned",
+   "verdict": "KILL",
+   "scanned_at": "2026-12-03T07:47:24+09:00",
+   "liquidity_usd": 12.68
+  }
+ ],
+ "log": [
+  {
+   "ts": "2026-12-03T07:31:55+09:00",
+   "agent": "02-scanner",
+   "text": "KILL DIA liq n/a top10 0% · failed: liquidity, h1_change, runner_h24, copycat"
+  },
+  {
+   "ts": "2026-12-03T07:31:57+09:00",
+   "agent": "02-scanner",
+   "text": "KILL Order liq n/a top10 72% · failed: liquidity, top10_pct, copycat"
+  },
+  {
+   "ts": "2026-12-03T07:32:39+09:00",
+   "agent": "02-scanner",
+   "text": "WAIT Quadex liq $90,425 top10 4% · failed: age"
+  },
+  {
+   "ts": "2026-12-03T07:33:43+09:00",
+   "agent": "feed",
+   "text": "pumpportal down: ConnectionClosedError; using GeckoTerminal fallback"
+  },
+  {
+   "ts": "2026-12-03T07:34:48+09:00",
+   "agent": "01-chief",
+   "text": "regime RED: sticky: calm 503/30 min, F&G 12.0"
+  },
+  {
+   "ts": "2026-12-03T07:34:48+09:00",
+   "agent": "02-scanner",
+   "text": "WAIT Quadex liq $93,462 top10 4% · failed: age"
+  },
+  {
+   "ts": "2026-12-03T07:34:51+09:00",
+   "agent": "02-scanner",
+   "text": "KILL DURN liq $11,337 top10 77% · failed: liquidity, top10_pct"
+  },
+  {
+   "ts": "2026-12-03T07:35:12+09:00",
+   "agent": "02-scanner",
+   "text": "WAIT Quadex liq $95,874 top10 4% · failed: age"
+  },
+  {
+   "ts": "2026-12-03T07:35:19+09:00",
+   "agent": "02-scanner",
+   "text": "KILL WRAPPED liq $13,696 top10 5% · failed: liquidity, copycat"
+  },
+  {
+   "ts": "2026-12-03T07:35:20+09:00",
+   "agent": "02-scanner",
+   "text": "KILL AGI liq $17,678 top10 11% · failed: liquidity, copycat"
+  },
+  {
+   "ts": "2026-12-03T07:35:22+09:00",
+   "agent": "02-scanner",
+   "text": "KILL DIA liq $606 top10 0% · failed: liquidity, copycat"
+  },
+  {
+   "ts": "2026-12-03T07:35:26+09:00",
+   "agent": "feed",
+   "text": "pumpportal connected"
+  },
+  {
+   "ts": "2026-12-03T07:35:43+09:00",
+   "agent": "02-scanner",
+   "text": "WAIT Quadex liq $96,589 top10 4% · failed: age"
+  },
+  {
+   "ts": "2026-12-03T07:35:45+09:00",
+   "agent": "02-scanner",
+   "text": "KILL DURN liq $1,299 top10 12% · failed: liquidity"
+  },
+  {
+   "ts": "2026-12-03T07:36:07+09:00",
+   "agent": "02-scanner",
+   "text": "WAIT Quadex liq $96,589 top10 4% · failed: age"
+  },
+  {
+   "ts": "2026-12-03T07:36:28+09:00",
+   "agent": "02-scanner",
+   "text": "WAIT Quadex liq $97,621 top10 4% · failed: age"
+  },
+  {
+   "ts": "2026-12-03T07:36:31+09:00",
+   "agent": "02-scanner",
+   "text": "KILL WCC liq $12 top10 74% · failed: liquidity, top10_pct, copycat"
+  },
+  {
+   "ts": "2026-12-03T07:36:52+09:00",
+   "agent": "02-scanner",
+   "text": "WAIT Quadex liq $98,766 top10 4% · failed: age"
+  },
+  {
+   "ts": "2026-12-03T07:37:13+09:00",
+   "agent": "02-scanner",
+   "text": "WAIT Quadex liq $98,766 top10 4% · failed: age"
+  },
+  {
+   "ts": "2026-12-03T07:37:35+09:00",
+   "agent": "02-scanner",
+   "text": "WAIT Quadex liq $100,700 top10 4% · failed: age"
+  },
+  {
+   "ts": "2026-12-03T07:37:56+09:00",
+   "agent": "02-scanner",
+   "text": "WAIT Quadex liq $101,638 top10 4% · failed: age"
+  },
+  {
+   "ts": "2026-12-03T07:38:18+09:00",
+   "agent": "02-scanner",
+   "text": "WAIT Quadex liq $101,638 top10 4% · failed: age"
+  },
+  {
+   "ts": "2026-12-03T07:38:20+09:00",
+   "agent": "02-scanner",
+   "text": "KILL Nothing liq n/a top10 44% · failed: liquidity, top10_pct, copycat"
+  },
+  {
+   "ts": "2026-12-03T07:38:41+09:00",
+   "agent": "02-scanner",
+   "text": "WAIT Quadex liq $102,228 top10 4% · failed: age"
+  },
+  {
+   "ts": "2026-12-03T07:39:03+09:00",
+   "agent": "02-scanner",
+   "text": "WAIT Quadex liq $105,929 top10 4% · failed: age"
+  },
+  {
+   "ts": "2026-12-03T07:39:24+09:00",
+   "agent": "02-scanner",
+   "text": "KILL Quadex liq $0 top10 4% · failed: liquidity"
+  },
+  {
+   "ts": "2026-12-03T07:39:46+09:00",
+   "agent": "02-scanner",
+   "text": "KILL AR15 liq $15,500 top10 4% · failed: liquidity"
+  },
+  {
+   "ts": "2026-12-03T07:39:53+09:00",
+   "agent": "01-chief",
+   "text": "regime RED: sticky: calm 508/30 min, F&G 12.0"
+  },
+  {
+   "ts": "2026-12-03T07:41:08+09:00",
+   "agent": "02-scanner",
+   "text": "KILL DONTCALL liq n/a top10 12% · failed: liquidity"
+  },
+  {
+   "ts": "2026-12-03T07:41:30+09:00",
+   "agent": "02-scanner",
+   "text": "KILL Sola-tan liq n/a top10 44% · failed: liquidity, top10_pct, h1_change, runner_h24, copycat"
+  },
+  {
+   "ts": "2026-12-03T07:43:48+09:00",
+   "agent": "feed",
+   "text": "pumpportal down: ConnectionClosedError; using GeckoTerminal fallback"
+  },
+  {
+   "ts": "2026-12-03T07:44:50+09:00",
+   "agent": "feed",
+   "text": "pumpportal connected"
+  },
+  {
+   "ts": "2026-12-03T07:45:34+09:00",
+   "agent": "01-chief",
+   "text": "regime RED: sticky: calm 514/30 min, F&G 12.0"
+  },
+  {
+   "ts": "2026-12-03T07:46:01+09:00",
+   "agent": "02-scanner",
+   "text": "KILL MAGA liq n/a top10 18% · failed: liquidity, copycat"
+  },
+  {
+   "ts": "2026-12-03T07:47:22+09:00",
+   "agent": "02-scanner",
+   "text": "KILL Xmas liq $29,718 top10 7% · failed: copycat"
+  },
+  {
+   "ts": "2026-12-03T07:47:24+09:00",
+   "agent": "02-scanner",
+   "text": "KILL MAGA liq $13 top10 5% · failed: liquidity, copycat"
+  },
+  {
+   "ts": "2026-12-03T07:48:26+09:00",
+   "agent": "02-scanner",
+   "text": "KILL AGI liq $17,388 top10 14% · failed: liquidity, copycat"
+  },
+  {
+   "ts": "2026-12-03T07:52:56+09:00",
+   "agent": "feed",
+   "text": "pumpportal down: ConnectionClosedError; using GeckoTerminal fallback"
+  },
+  {
+   "ts": "2026-12-03T07:53:28+09:00",
+   "agent": "est-lane",
+   "text": "universe 6 tokens ({'candidates': 263, 'jupiter_pass': 17, 'dex_rug_pass': 6})"
+  },
+  {
+   "ts": "2026-12-03T07:53:33+09:00",
+   "agent": "01-chief",
+   "text": "regime RED: sticky: calm 522/30 min, F&G 12.0"
+  },
+  {
+   "ts": "2026-12-03T07:53:57+09:00",
+   "agent": "feed",
+   "text": "pumpportal connected"
+  },
+  {
+   "ts": "2026-12-03T07:55:03+09:00",
+   "agent": "02-scanner",
+   "text": "KILL HIGGSFIELD liq $367,849 top10 86% · failed: top10_pct, copycat"
+  },
+  {
+   "ts": "2026-12-03T07:56:05+09:00",
+   "agent": "02-scanner",
+   "text": "KILL Democat liq $28,761 top10 3% · failed: copycat"
+  },
+  {
+   "ts": "2026-12-03T07:56:07+09:00",
+   "agent": "02-scanner",
+   "text": "KILL KRUSTY liq $6,239 top10 21% · failed: liquidity, copycat"
+  },
+  {
+   "ts": "2026-12-03T07:58:38+09:00",
+   "agent": "01-chief",
+   "text": "regime RED: sticky: calm 527/30 min, F&G 12.0"
+  },
+  {
+   "ts": "2026-12-03T08:00:08+09:00",
+   "agent": "02-scanner",
+   "text": "KILL BUFFETT liq $29,924 top10 4% · failed: copycat"
+  },
+  {
+   "ts": "2026-12-03T08:00:30+09:00",
+   "agent": "02-scanner",
+   "text": "KILL BUFF liq n/a top10 86% · failed: liquidity, top10_pct, copycat"
+  },
+  {
+   "ts": "2026-12-03T08:01:12+09:00",
+   "agent": "02-scanner",
+   "text": "KILL BUFF liq n/a top10 78% · failed: liquidity, top10_pct, copycat"
+  },
+  {
+   "ts": "2026-12-03T08:01:34+09:00",
+   "agent": "02-scanner",
+   "text": "WAIT Ewrf…eaL2 liq $22,972 top10 2% · failed: age"
+  },
+  {
+   "ts": "2026-12-03T08:01:36+09:00",
+   "agent": "02-scanner",
+   "text": "KILL SAVPIR liq n/a top10 84% · failed: liquidity, top10_pct, copycat"
+  }
+ ],
+ "est": {
+  "enabled": true,
+  "heartbeat": "2026-12-03T08:01:32+09:00",
+  "alive": true,
+  "live_trial": false,
+  "live_signals": "",
+  "live_trial_until": null,
+  "universe_ts": "2026-12-03T07:53:28+09:00",
+  "universe": [
+   {
+    "symbol": "USELESS",
+    "liq": 2747658.92,
+    "cost_pct": 2.3786,
+    "quote_rt_loss_pct": 0.4145,
+    "buy_impact_pct": 0.1133602816777329,
+    "sell_impact_pct": 0.3015057779660889,
+    "network_pct": 1.2641,
+    "trigger_fee_pct": 0.7,
+    "modeled_pct": 3.5,
+    "route": "SolFi V2 Scorch GoonFi V2 Meteora DLMM | Scorch Byreal",
+    "cost_ts": "2026-12-03T07:18:43+09:00",
+    "tradable": true
+   },
+   {
+    "symbol": "TROLL",
+    "liq": 1898312.38,
+    "cost_pct": 2.5704,
+    "quote_rt_loss_pct": 0.6037,
+    "buy_impact_pct": 0.44937239154698283,
+    "sell_impact_pct": 0.15499401166257235,
+    "network_pct": 1.2667,
+    "trigger_fee_pct": 0.7,
+    "modeled_pct": 3.5,
+    "route": "Phoenix Meteora DLMM | Meteora DLMM Obsidian",
+    "cost_ts": "2026-12-03T07:18:59+09:00",
+    "tradable": true
+   },
+   {
+    "symbol": "MET",
+    "liq": 1055879.47,
+    "cost_pct": 2.1536,
+    "quote_rt_loss_pct": 0.1895,
+    "buy_impact_pct": 0.14600575202495603,
+    "sell_impact_pct": 0.043591875202778026,
+    "network_pct": 1.2641,
+    "trigger_fee_pct": 0.7,
+    "modeled_pct": 3.5,
+    "route": "Phoenix Meteora DLMM | Meteora DLMM Obsidian",
+    "cost_ts": "2026-12-03T07:18:53+09:00",
+    "tradable": true
+   },
+   {
+    "symbol": "STONK",
+    "liq": 625124.71,
+    "cost_pct": 2.219,
+    "quote_rt_loss_pct": 0.2549,
+    "buy_impact_pct": 0.07797244291918816,
+    "sell_impact_pct": 0.1770588180501175,
+    "network_pct": 1.2641,
+    "trigger_fee_pct": 0.7,
+    "modeled_pct": 3.5,
+    "route": "Whirlpool | Meteora DLMM HumidiFi Phoenix Phoenix",
+    "cost_ts": "2026-12-03T07:18:25+09:00",
+    "tradable": true
+   },
+   {
+    "symbol": "JUP",
+    "liq": 487057.22,
+    "cost_pct": 2.089,
+    "quote_rt_loss_pct": 0.1249,
+    "buy_impact_pct": 0.021727435517228503,
+    "sell_impact_pct": 0.1945296534544032,
+    "network_pct": 1.2641,
+    "trigger_fee_pct": 0.7,
+    "modeled_pct": 3.5,
+    "route": "Obsidian Whirlpool Meteora DLMM Whirlpool | Whirlpool",
+    "cost_ts": "2026-12-03T07:18:37+09:00",
+    "tradable": true
+   },
+   {
+    "symbol": "Bonk",
+    "liq": 212676.69,
+    "cost_pct": 2.0431,
+    "quote_rt_loss_pct": 0.079,
+    "buy_impact_pct": 0.22939059648206314,
+    "sell_impact_pct": 0.15073637154387837,
+    "network_pct": 1.2641,
+    "trigger_fee_pct": 0.7,
+    "modeled_pct": 3.5,
+    "route": "Obsidian Whirlpool Bonkswap Whirlpool | OKX DEX Router",
+    "cost_ts": "2026-12-03T07:18:31+09:00",
+    "tradable": true
+   }
+  ],
+  "cost": {
+   "n": 7,
+   "median_pct": 2.219,
+   "min_pct": 2.043,
+   "max_pct": 2.665,
+   "quote_rt_median_pct": 0.255,
+   "modeled_pct": 3.5,
+   "trigger_fee_pct": 0.7
+  },
+  "modeled_pct": 3.5,
+  "signals": [],
+  "positions": [],
+  "backtest": {
+   "generated": "2026-12-02T15:11:29+09:00",
+   "live_signals": [],
+   "signals": {
+    "S1": {
+     "stats": {
+      "n": 15,
+      "win_rate": 26.7,
+      "avg_net_pct": -3.285,
+      "median_net_pct": -7.162,
+      "profit_factor": 0.385,
+      "max_dd_pct_of_ticket": -58.97,
+      "max_dd_usd": -6.07,
+      "worst_pct": -7.68,
+      "best_pct": 9.84,
+      "sum_net_usd": -5.07,
+      "exits": {
+       "tp": 3,
+       "stop": 10,
+       "stop_gap": 0,
+       "time": 2
+      }
+     },
+     "verdict": "15 trades < 30; expectancy -3.29% < +1.0%; PF 0.385 < 1.3",
+     "backtestable": true
+    },
+    "S3": {
+     "stats": {
+      "n": 10,
+      "win_rate": 20.0,
+      "avg_net_pct": -5.478,
+      "median_net_pct": -8.3,
+      "profit_factor": 0.107,
+      "max_dd_pct_of_ticket": -54.78,
+      "max_dd_usd": -5.64,
+      "worst_pct": -8.68,
+      "best_pct": 3.52,
+      "sum_net_usd": -5.64,
+      "exits": {
+       "tp": 0,
+       "stop": 7,
+       "stop_gap": 0,
+       "time": 3
+      }
+     },
+     "verdict": "10 trades < 30; expectancy -5.48% < +1.0%; PF 0.107 < 1.3",
+     "backtestable": true
+    },
+    "S2": {
+     "stats": null,
+     "verdict": "not backtestable: GeckoTerminal /trades returns only the last 300 trades (~6 h on JUP); no free trade-level history -> stays PAPER",
+     "backtestable": false
+    }
+   }
+  },
+  "rules": {
+   "live_rule": "backtest >= 30 trades, expectancy >= +1.0% after measured cost, profit factor >= 1.3",
+   "ticket_usd": 10.3,
+   "max_open": 1,
+   "max_trades_window": 3
+  }
+ }
+}
