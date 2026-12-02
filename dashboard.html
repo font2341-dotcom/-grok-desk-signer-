@@ -146,6 +146,7 @@ Wallet <a id="wlink" target="_blank" rel="noopener">—</a> · balance read live
 "use strict";
 const OWNER="font2341-dotcom", REPO="-grok-desk-signer-";
 const STATUS_URL=`https://raw.githubusercontent.com/${OWNER}/${REPO}/data/status.json`;
+const API_URL=`https://api.github.com/repos/${OWNER}/${REPO}/contents/status.json?ref=data`;
 const RPCS=["https://solana-rpc.publicnode.com","https://api.mainnet-beta.solana.com"];
 const USDC="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", WSOL="So11111111111111111111111111111111111111112";
 const WALLET="BPWedW12SvZycrBNQ61G9bN3Lo8itGxCGHzzjTmQZz9M";
@@ -192,7 +193,12 @@ function renderBalance(){
 
 /* ---------- status.json ---------- */
 async function loadStatus(){
-  try{ST=await getJSON(`${STATUS_URL}?t=${Date.now()}`,{cache:"no-store"});STATUS_AT=Date.now()}catch(e){if(!ST)ST=null}
+  // two sources, newest wins: GitHub contents API (cached ~60 s, rate-limited) and raw.githubusercontent (free, but its branch lookup can lag up to ~5 min)
+  const [a,b]=await Promise.allSettled([
+    getJSON(`${API_URL}&t=${Date.now()}`,{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"}),
+    getJSON(`${STATUS_URL}?t=${Date.now()}`,{cache:"no-store"})]);
+  const got=[a,b].filter(x=>x.status==="fulfilled"&&x.value?.generated_at).map(x=>x.value).sort((x,y)=>new Date(y.generated_at)-new Date(x.generated_at))[0];
+  if(got){if(!ST||new Date(got.generated_at)>=new Date(ST.generated_at))ST=got;STATUS_AT=Date.now()}
   renderStatus();
 }
 function renderStatus(){
@@ -337,7 +343,7 @@ addEventListener("resize",draw);
 /* ---------- boot + timers ---------- */
 $("wlink").textContent=WALLET.slice(0,4)+"…"+WALLET.slice(-4);$("wlink").href="https://solscan.io/account/"+WALLET;
 loadBalance();loadStatus();
-setInterval(loadStatus,60e3);setInterval(loadBalance,30e3);
+setInterval(loadStatus,90e3);setInterval(loadBalance,30e3);
 setInterval(()=>{if(activeMint&&document.visibilityState==="visible")loadChart()},90e3);
 setInterval(()=>{if(ST){const age=(Date.now()-new Date(ST.generated_at))/1000;const u=$("upd");u.textContent=`updated ${ago(age)} ago · ${hms(ST.generated_at)} JST`;if(age>STALE_S&&!u.classList.contains("r"))renderStatus()}},5e3);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){loadStatus();loadBalance()}});
