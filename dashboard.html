@@ -78,6 +78,7 @@ canvas{width:100%;height:100%;display:block}
 .tr .m{flex:1;min-width:0}.tr .m b{font-size:13px}.tr .m div{color:var(--mut);font-size:11.5px;font-variant-numeric:tabular-nums}
 .tr a{color:#2563eb;text-decoration:none;font-weight:700;font-size:12px;white-space:nowrap}
 .tag9{font-size:9.5px;font-weight:800;letter-spacing:.06em;background:#eef2ff;color:#4338ca;border-radius:5px;padding:1px 5px;margin-left:5px}
+.est table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}.est th{text-align:left;font-size:10px;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;font-weight:700;border-bottom:1px solid var(--line);padding:4px 6px}.est td{border-bottom:1px solid var(--line);padding:4px 6px;white-space:nowrap}.est td:last-child{white-space:normal;min-width:180px}.est .wrap{overflow-x:auto}.est .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:10px}.est .grid>div{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px}.est h3{font-size:11px;letter-spacing:.1em;color:var(--mut);text-transform:uppercase;margin:12px 0 4px}
 .empty{color:var(--mut);padding:18px 4px;text-align:center}
 footer{color:var(--mut);font-size:11.5px;text-align:center;margin-top:14px}footer a{color:#2563eb}
 @media(max-width:520px){.big{font-size:38px}.title{font-size:18px}.cwrap{height:260px}}
@@ -137,6 +138,17 @@ footer{color:var(--mut);font-size:11.5px;text-align:center;margin-top:14px}foote
     <div class="feed" id="feed"><div class="empty">no data</div></div>
   </section>
 </div>
+
+<!-- 5 · established-token lane -->
+<section class="card est" id="s5">
+  <h2>Established-token lane <span class="pill" id="estpill">—</span><span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:500">liq ≥ $200K · age ≥ 7 d · cost = measured Jupiter round trip</span></h2>
+  <div class="grid" id="estgrid"></div>
+  <h3>Backtest (last 30 days, hourly, today's universe)</h3><div class="wrap" id="estbt"></div>
+  <h3>Universe · measured vs modeled cost at $10.30</h3><div class="wrap" id="estuni"></div>
+  <h3>Signals (newest 20, incl. shadow result)</h3><div class="wrap" id="estsig"></div>
+  <h3>est trades (PAPER / LIVE)</h3><div class="wrap" id="estpos"></div>
+  <div class="note" id="estnote"></div>
+</section>
 
 <footer>Display only — this page never signs or sends anything. Every desk buy is approved by a phone signature.<br>
 Wallet <a id="wlink" target="_blank" rel="noopener">—</a> · balance read live from a public Solana RPC · desk state: status.json (data branch, refreshed every ~2.5 min)</footer>
@@ -217,7 +229,27 @@ function renderStatus(){
   const t=ST.ticket;$("ticket").textContent=t?`${money(t.target_usd,0)} (cap ${money(t.max_usd,0)})`:"—";
   const f=ST.fees;$("fee").innerHTML=f?`${(f.trigger_bps/100).toFixed(2)}%<span style="font-size:11px;color:var(--mut);font-weight:600"> /side · swap ${(f.swap_bps/100).toFixed(2)}%</span>`:"—";
   $("regime").textContent=ST.regime?ST.regime.mode:"no data";
-  renderWeb();renderCounters();renderLog();renderTrades();renderTabs();
+  renderWeb();renderCounters();renderLog();renderTrades();renderTabs();renderEst();
+}
+
+/* ---------- 5 · est lane ---------- */
+const pct=(n,d=2)=>n==null||isNaN(n)?"—":(n>0?"+":"")+Number(n).toFixed(d)+"%";
+function tbl(head,rows){return rows.length?`<table><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table>`:`<div class="empty">none yet</div>`}
+function renderEst(){
+  const E=ST?.est;const p=$("estpill");
+  if(!E||!E.enabled){p.className="pill";p.textContent="off / no data";["estgrid","estbt","estuni","estsig","estpos"].forEach(i=>$(i).innerHTML="");return}
+  p.className="pill "+(E.live_trial?"g live":(E.alive?"a":"r"));p.innerHTML=`<span class="dot"></span>${E.live_trial?"LIVE trial "+esc(E.live_signals):"PAPER only"}${E.alive?"":" · no heartbeat"}`;
+  const c=E.cost||{};
+  $("estgrid").innerHTML=[["Universe",E.universe.length+" tokens"],["Measured cost (median)",c.median_pct!=null?c.median_pct.toFixed(2)+"%":"—"],["Measured range",c.min_pct!=null?`${c.min_pct.toFixed(2)}–${c.max_pct.toFixed(2)}%`:"—"],["Modeled (old estimate)",E.modeled_pct.toFixed(1)+"%"],["Quote round trip (median)",c.quote_rt_median_pct!=null?c.quote_rt_median_pct.toFixed(2)+"%":"—"],["LIVE rule",esc(E.rules.live_rule)]]
+    .map(([k,v])=>`<div><div style="font-size:9.5px;letter-spacing:.08em;color:var(--mut);font-weight:700;text-transform:uppercase">${k}</div><div style="font-weight:800;font-size:${k==="LIVE rule"?"11px":"15px"}">${v}</div></div>`).join("");
+  const B=E.backtest?.signals||{};
+  $("estbt").innerHTML=tbl(["Signal","Trades","Win %","Avg net/trade","Profit factor","Max DD","Worst","Verdict"],Object.entries(B).map(([k,v])=>{const s=v.stats||{};return v.backtestable===false?[k,"—","—","—","—","—","—",esc(v.verdict)]:
+    [k,s.n??0,s.win_rate??"—",pct(s.avg_net_pct),s.profit_factor??"—",s.max_dd_pct_of_ticket!=null?`${s.max_dd_pct_of_ticket}% (${money(s.max_dd_usd)})`:"—",pct(s.worst_pct),esc(v.verdict)]}));
+  $("estuni").innerHTML=tbl(["Token","Liq","Measured","Quote RT","Impact b/s","Trigger","Network","Modeled","Tradable"],E.universe.map(u=>[esc(u.symbol),money(u.liq,0),u.cost_pct!=null?u.cost_pct.toFixed(2)+"%":"—",u.quote_rt_loss_pct!=null?u.quote_rt_loss_pct.toFixed(2)+"%":"—",
+    u.buy_impact_pct!=null?`${u.buy_impact_pct.toFixed(2)} / ${u.sell_impact_pct.toFixed(2)}%`:"—",u.trigger_fee_pct!=null?u.trigger_fee_pct.toFixed(2)+"%":"—",u.network_pct!=null?u.network_pct.toFixed(2)+"%":"—",u.modeled_pct!=null?u.modeled_pct.toFixed(1)+"%":"—",u.tradable?"yes":"no (impact/RT)"]));
+  $("estsig").innerHTML=tbl(["Time JST","Token","Signal","Action","Gate","Cost","SL/TP","Shadow"],E.signals.map(x=>[hm(x.ts),esc(x.symbol),x.signal,esc(x.action),esc(x.gate),x.cost_pct!=null?x.cost_pct.toFixed(2)+"%":"—",x.sl_pct!=null?`−${x.sl_pct}/+${x.tp_pct}%`:"—",x.shadow_result?`${esc(x.shadow_result)} ${pct(x.shadow_net_pct)}`:"pending"]));
+  $("estpos").innerHTML=tbl(["Opened JST","Token","Signal","Mode","Entry","Exit","Net","P&L"],E.positions.map(x=>[hm(x.opened_at),esc(x.symbol),x.signal,x.mode,x.entry_price!=null?Number(x.entry_price).toPrecision(5):"—",x.closed_at?esc(x.exit_reason):"open",pct(x.net_pct),x.pnl_usd!=null?money(x.pnl_usd):"—"]));
+  $("estnote").textContent=`Measured cost = Jupiter quote buy $10.30 → sell the quoted tokens (pool fees + impact) + Trigger fee ${c.trigger_fee_pct??0.7}% (0.10% documented + 0.25% routing assumed, per side) + network fee measured on chain in test 9. Backtest: universe = today's list (survivorship bias: tokens that died are missing), stop-first fills, 24 h time stop, one signal per token per 12 h. Backtest generated ${E.backtest?.generated?hm(E.backtest.generated)+" JST":"—"}.`;
 }
 
 /* ---------- 2 · web ---------- */
