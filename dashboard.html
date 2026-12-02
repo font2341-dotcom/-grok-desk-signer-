@@ -71,7 +71,7 @@ canvas{width:100%;height:100%;display:block}
 .term{background:#f8fafc;border:1px solid var(--line);border-radius:12px;height:330px;overflow:auto;padding:8px 10px;font-size:11.5px;line-height:1.5}
 .ln{white-space:pre-wrap;word-break:break-word}.ln .t{color:#94a3b8}.ln .a{color:#64748b}.ln.k .x{color:#b91c1c}.ln.g .x{color:#0f7a37;font-weight:600}.ln.w .x{color:var(--amb)}
 .cur{display:inline-block;width:7px;height:13px;background:var(--g);vertical-align:-2px;animation:pulse 1s steps(2) infinite}
-.sbox{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.sbox div{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center}.sbox .n{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}.sbox .l{font-size:9.5px;letter-spacing:.08em;color:var(--mut);font-weight:700;text-transform:uppercase}
+.sbox{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}.sbox>div{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center}.sbox .n{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}.sbox .l{font-size:9.5px;letter-spacing:.08em;color:var(--mut);font-weight:700;text-transform:uppercase}
 .feed{height:282px;overflow:auto}
 .tr{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid #f1f5f9}
 .tr .side{flex:none;width:44px;text-align:center;border-radius:6px;font-size:11px;font-weight:800;padding:3px 0}.tr .side.buy{background:var(--gbg);color:#0f7a37}.tr .side.sell{background:var(--rbg);color:var(--r)}
@@ -111,7 +111,7 @@ footer{color:var(--mut);font-size:11.5px;text-align:center;margin-top:14px}foote
 <!-- 2 · agent web -->
 <section class="card" id="s2">
   <h2>Agent web <span class="pill" id="webpill">—</span><span class="sp"></span><span style="text-transform:none;letter-spacing:0;font-weight:500">green = active in the last 10 min</span></h2>
-  <div class="webwrap"><svg class="web" id="web" viewBox="0 0 420 430" role="img" aria-label="Desk agents around the Grok hub"></svg></div>
+  <div class="webwrap"><svg class="web" id="web" viewBox="0 0 420 392" role="img" aria-label="Desk agents around the Grok hub"></svg></div>
   <div class="counters" id="counters"></div>
   <div class="note" id="cnnote"></div>
 </section>
@@ -149,6 +149,7 @@ const STATUS_URL=`https://raw.githubusercontent.com/${OWNER}/${REPO}/data/status
 const RPCS=["https://solana-rpc.publicnode.com","https://api.mainnet-beta.solana.com"];
 const USDC="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", WSOL="So11111111111111111111111111111111111111112";
 const WALLET="BPWedW12SvZycrBNQ61G9bN3Lo8itGxCGHzzjTmQZz9M";
+const USDC_ATA="GRqjDRJsg9BhRoCVMELGXjw4keNCzRvLwNrRgcxd3kNs"; // the wallet's USDC associated token account (derived, public)
 const STALE_S=600;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -163,6 +164,11 @@ let ST=null, STATUS_AT=0, BAL=null;
 /* ---------- fetch helpers ---------- */
 async function getJSON(u,opt){const r=await fetch(u,opt);if(!r.ok)throw new Error(r.status);return r.json()}
 async function rpc(method,params){let err;for(const u of RPCS){try{const r=await getJSON(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});if(r.error)throw new Error(r.error.message);return r.result}catch(e){err=e}}throw err}
+async function usdcBalance(){
+  try{const r=await rpc("getAccountInfo",[USDC_ATA,{encoding:"jsonParsed"}]);const i=r.value?.data?.parsed?.info;
+    if(!r.value)return 0;if(i.mint===USDC&&i.owner===WALLET)return i.tokenAmount.uiAmount||0;throw new Error("unexpected account")}
+  catch(e){const r=await rpc("getTokenAccountsByOwner",[WALLET,{mint:USDC},{encoding:"jsonParsed"}]);
+    return r.value.reduce((a,x)=>a+(x.account.data.parsed.info.tokenAmount.uiAmount||0),0)}}
 async function solPrice(){
   try{const r=await getJSON(`https://lite-api.jup.ag/price/v3?ids=${WSOL}`);const p=r[WSOL]?.usdPrice;if(p)return p}catch(e){}
   try{const r=await getJSON(`https://api.dexscreener.com/latest/dex/tokens/${WSOL}`);const p=parseFloat(r.pairs?.find(x=>x.quoteToken?.symbol==="USDC")?.priceUsd);if(p)return p}catch(e){}
@@ -171,8 +177,7 @@ async function solPrice(){
 /* ---------- 1 · balance ---------- */
 async function loadBalance(){
   try{
-    const [sol,tok,price]=await Promise.all([rpc("getBalance",[WALLET]),rpc("getTokenAccountsByOwner",[WALLET,{mint:USDC},{encoding:"jsonParsed"}]),solPrice()]);
-    const usdc=tok.value.reduce((a,x)=>a+(x.account.data.parsed.info.tokenAmount.uiAmount||0),0);
+    const [sol,usdc,price]=await Promise.all([rpc("getBalance",[WALLET]),usdcBalance(),solPrice()]);
     BAL={usdc,sol:sol.value/1e9,price,at:Date.now()};
   }catch(e){BAL=null}
   renderBalance();
@@ -247,7 +252,7 @@ function renderLog(){
   t.innerHTML=ST.log.map(l=>{const x=l.text,c=/\bKILL\b/.test(x)?"k":/bought|BUY|filled|LIVE cash/i.test(x)?"g":/WAIT|regime|reject/i.test(x)?"w":"";
     return `<div class="ln ${c}"><span class="t">${hms(l.ts)}</span> <span class="a">${esc(l.agent.padEnd(11))}</span> <span class="x">${esc(x)}</span></div>`}).join("")+'<div class="ln"><span class="cur"></span></div>';
   if(atBottom){t.scrollTop=t.scrollHeight;t.dataset.init=1}
-  $("logpill").lastChild.textContent=ST?"live · "+ago((Date.now()-new Date(ST.generated_at))/1000)+" old":"live";
+  const la=(Date.now()-new Date(ST.generated_at))/1000,lp=$("logpill");lp.className="pill "+(la>STALE_S?"r":"g live");lp.lastChild.textContent=la>STALE_S?"stale · "+ago(la)+" old":"live · "+ago(la)+" old";
 }
 function renderTrades(){
   const tr=ST?.trades||[];
@@ -278,7 +283,7 @@ async function loadChart(){
   candles=[];setMsg("loading chart…");draw();
   try{
     let pool=poolCache[mint];
-    if(!pool){const r=await getJSON(`${GT}/tokens/${mint}/pools?page=1`);pool=r.data?.[0]?.attributes?.address;if(pool)poolCache[mint]=pool}
+    if(!pool){const r=await getJSON(`${GT}/tokens/${mint}/pools?page=1`);pool=(r.data||[]).slice().sort((x,y)=>(parseFloat(y.attributes?.reserve_in_usd)||0)-(parseFloat(x.attributes?.reserve_in_usd)||0))[0]?.attributes?.address;if(pool)poolCache[mint]=pool}
     if(!pool){if(my===loadTok)setMsg("no chart data — GeckoTerminal has no pool for this token");return}
     const c=TFS[tf];
     const r=await getJSON(`${GT}/pools/${pool}/ohlcv/${c.path}?aggregate=${c.agg}&limit=${c.limit}&currency=usd&token=${mint}`);
@@ -290,13 +295,14 @@ async function loadChart(){
   draw();
 }
 function fillsFor(m){return (ST?.trades||[]).filter(t=>t.mint===m)}
-function viewSlice(){
-  if(!candles.length)return[];const step=TFS[tf].agg*60;let n=120;
+/* x axis is TIME based (GeckoTerminal omits empty candles, so index spacing would distort time) */
+function viewRange(){
+  if(!candles.length)return null;const step=TFS[tf].agg*60,last=candles.at(-1)[0]+step;let start=last-step*120;
   const f=fillsFor(activeMint);
-  if(f.length){const first=Math.min(...f.map(t=>new Date(t.ts)/1000))-step*8;const k=candles.filter(c=>c[0]>=first).length;if(k>n)n=Math.min(k,320)}
-  return candles.slice(-n);
+  if(f.length){const first=Math.min(...f.map(t=>new Date(t.ts)/1000))-step*8;if(first<start)start=Math.max(first,last-step*400)}
+  start=Math.max(start,candles[0][0]);return{start,end:last,step};
 }
-function candleIndex(v,ts){const step=TFS[tf].agg*60;if(!v.length||ts<v[0][0]||ts>v.at(-1)[0]+step)return -1;let j=0;for(let i=0;i<v.length;i++){if(v[i][0]<=ts)j=i}return j}
+function viewSlice(){const r=viewRange();return r?candles.filter(c=>c[0]>=r.start):[]}
 function draw(){
   const cv=$("cv"),dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   cv.width=w*dpr;cv.height=h*dpr;const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
@@ -307,24 +313,24 @@ function draw(){
   const m=(hi-lo)*.08||hi*.02;lo-=m;hi+=m;const y=p=>padT+(hi-p)/(hi-lo)*(ph-volH),maxV=Math.max(...v.map(c=>c[5]))||1;
   g.font="10px ui-monospace,Menlo,monospace";g.textBaseline="middle";g.strokeStyle="#eef1f4";g.fillStyle="#94a3b8";g.lineWidth=1;
   for(let i=0;i<=4;i++){const p=lo+(hi-lo)*i/4,yy=y(p);g.beginPath();g.moveTo(0,yy);g.lineTo(pw,yy);g.stroke();g.textAlign="left";g.fillText(px(p),pw+5,yy)}
-  const cw=pw/v.length,bw=Math.max(1,cw*.66),x=i=>cw*i+cw/2;
+  const R=viewRange(),span=R.end-R.start,bw=Math.max(1.5,Math.min(14,R.step/span*pw*.7)),xt=t=>(t-R.start)/span*pw,x=i=>xt(v[i][0]+R.step/2);
   v.forEach((c,i)=>{const up=c[4]>=c[1],col=up?"#16a34a":"#dc2626";
     g.fillStyle=up?"rgba(22,163,74,.15)":"rgba(220,38,38,.15)";const vh=c[5]/maxV*volH;g.fillRect(x(i)-bw/2,padT+ph-vh,bw,vh);
     g.strokeStyle=col;g.fillStyle=col;g.beginPath();g.moveTo(x(i),y(c[2]));g.lineTo(x(i),y(c[3]));g.stroke();
     const t=y(Math.max(c[1],c[4])),b=y(Math.min(c[1],c[4]));g.fillRect(x(i)-bw/2,t,bw,Math.max(1,b-t))});
   g.fillStyle="#94a3b8";g.textAlign="center";const nt=Math.max(2,Math.floor(pw/90));
-  for(let k=0;k<nt;k++){const i=Math.round((v.length-1)*k/(nt-1));g.fillText(hm(v[i][0]*1000),Math.min(Math.max(x(i),20),pw-20),h-8)}
+  for(let k=0;k<nt;k++){const t=R.start+span*k/(nt-1),lab=hm(t*1000);g.fillText(span>86400*0.9?jst(new Date(t*1000),{day:"2-digit",hour:"2-digit",minute:"2-digit"}).replace(", "," "):lab,Math.min(Math.max(xt(t),24),pw-24),h-8)}
   let hidden=0;
-  f.forEach(t=>{const i=candleIndex(v,new Date(t.ts)/1000);if(i<0){hidden++;return}
-    const buy=t.side==="buy",col=buy?"#16a34a":"#dc2626",py=y(t.price??v[i][4]),yy=buy?Math.min(py+16,padT+ph-volH-8):Math.max(py-16,padT+10);
-    g.strokeStyle=col;g.lineWidth=1;g.setLineDash([2,2]);g.beginPath();g.moveTo(x(i),py);g.lineTo(x(i),yy);g.stroke();g.setLineDash([]);
-    g.fillStyle=col;g.beginPath();g.arc(x(i),yy,9,0,7);g.fill();g.fillStyle="#fff";g.font="700 10px -apple-system,sans-serif";g.textAlign="center";g.fillText(buy?"B":"S",x(i),yy+.5);g.font="10px ui-monospace,Menlo,monospace"});
+  f.forEach(t=>{const ts=new Date(t.ts)/1000;if(ts<R.start||ts>R.end){hidden++;return}
+    const buy=t.side==="buy",col=buy?"#16a34a":"#dc2626",xx=xt(ts),py=y(t.price??v.at(-1)[4]),yy=buy?Math.min(py+16,padT+ph-volH-8):Math.max(py-16,padT+10);
+    g.strokeStyle=col;g.lineWidth=1;g.setLineDash([2,2]);g.beginPath();g.moveTo(xx,py);g.lineTo(xx,yy);g.stroke();g.setLineDash([]);
+    g.fillStyle=col;g.beginPath();g.arc(xx,yy,9,0,7);g.fill();g.fillStyle="#fff";g.font="700 10px -apple-system,sans-serif";g.textAlign="center";g.fillText(buy?"B":"S",xx,yy+.5);g.font="10px ui-monospace,Menlo,monospace"});
   $("chnote").textContent=f.length?(hidden?`${hidden} fill(s) older than the visible candles`:`${f.length} real fill(s) marked`):"no fills for this token (scanned only)";
   if(hoverI!=null&&v[hoverI]){const hx=x(hoverI);g.strokeStyle="#94a3b8";g.setLineDash([3,3]);g.beginPath();g.moveTo(hx,padT);g.lineTo(hx,padT+ph);g.stroke();g.setLineDash([])}
   const c=hoverI!=null&&v[hoverI]?v[hoverI]:v.at(-1),ch=(c[4]/c[1]-1)*100;
   $("cohlc").innerHTML=`${hoverI!=null?hms(c[0]*1000)+" ":""}O <b>${px(c[1])}</b> H <b>${px(c[2])}</b> L <b>${px(c[3])}</b> C <b>${px(c[4])}</b> <b class="${ch>=0?"pos":"neg"}">${ch>=0?"+":""}${ch.toFixed(2)}%</b>`;
 }
-$("cv").addEventListener("pointermove",e=>{const v=viewSlice();if(!v.length)return;const r=e.target.getBoundingClientRect(),pw=r.width-54;const i=Math.floor((e.clientX-r.left)/pw*v.length);hoverI=i>=0&&i<v.length?i:null;draw()});
+$("cv").addEventListener("pointermove",e=>{const v=viewSlice();if(!v.length)return;const r=e.target.getBoundingClientRect(),pw=r.width-54,R=viewRange(),t=R.start+(e.clientX-r.left)/pw*(R.end-R.start);let bi=null,bd=1e18;v.forEach((c,i)=>{const d=Math.abs(c[0]+R.step/2-t);if(d<bd){bd=d;bi=i}});hoverI=(e.clientX-r.left)<=pw&&bd<R.step*3+(R.end-R.start)/40?bi:null;draw()});
 $("cv").addEventListener("pointerleave",()=>{hoverI=null;draw()});
 addEventListener("resize",draw);
 
