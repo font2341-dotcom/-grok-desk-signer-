@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- Desk phone signer for ONE swap the desk built (Jupiter Swap V2 /order, unsigned). Static, no backend, no secrets.
+     Open it inside Phantom's in-app browser (the desk's link does that). YOUR WALLET signs and sends the transaction
+     (window.phantom.solana.signAndSendTransaction); this page never sees a private key or seed phrase.
+     Query (all public): in, out (mints), amt (raw input amount), taker (your PUBLIC address), cid, side, exp (unix s),
+     sym, outq (quoted raw output), idec/odec (decimals), tx (desk's unsigned tx, base64url) + t (when it was built).
+     Safety: refuses expired links, refuses a wallet other than `taker`, refuses a tx that is already signed or needs
+     any signer other than you, refuses if the fresh quote gives < 97% of the desk's quote, and remembers (on this
+     phone) orders already signed so the same link cannot be signed twice. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desk – sign swap</title>
+<script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.4/lib/index.iife.min.js"
+        integrity="sha384-I45YF+S0YGWIolUyTksLk9TNtTqaDgZg8e6T1OoBoJvvFmphqYNIPZw3Kl0TkZNN" crossorigin="anonymous"></script>
+<style>body{font-family:system-ui;margin:14px;background:#111;color:#eee;max-width:560px}button{font-size:20px;padding:14px 16px;margin:10px 0;width:100%;border-radius:10px}
+.bad{color:#f66;font-weight:700}.ok{color:#6f6;font-weight:700}pre{white-space:pre-wrap;word-break:break-all;background:#1c1c1c;padding:8px;font-size:12px}
+.big{font-size:20px;line-height:1.5}a{color:#9cf}small{color:#aaa}</style></head>
+<body><h3 id="title">Desk swap</h3><div id="sum" class="big">loading…</div><div id="exp"></div>
+<button id="go" disabled>Connect Phantom &amp; sign</button><div id="res"></div><pre id="log"></pre>
+<script>
+const ORDER = "https://api.jup.ag/swap/v2/order", RPC = "https://api.mainnet-beta.solana.com";
+const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", SOL = "So11111111111111111111111111111111111111112";
+const B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const $ = id => document.getElementById(id), log = t => { $("log").textContent += t + "\n"; };
+const q = new URLSearchParams(location.search);
+const P = { in: q.get("in"), out: q.get("out"), amt: q.get("amt"), taker: q.get("taker"), cid: q.get("cid") || "", side: (q.get("side") || "").toLowerCase(),
+            exp: Number(q.get("exp") || 0), sym: q.get("sym") || "", outq: q.get("outq"), idec: Number(q.get("idec") || 0), odec: Number(q.get("odec") || 0),
+            tx: q.get("tx"), t: Number(q.get("t") || 0) };
+const name = m => m === USDC ? "USDC" : m === SOL ? "SOL" : (P.sym || (m || "").slice(0, 6));
+const ui = (raw, d) => (Number(raw) / 10 ** d).toLocaleString("en-US", { maximumFractionDigits: 6 });
+const left = () => Math.floor(P.exp - Date.now() / 1000);
+const doneKey = "desk-signed-" + P.cid;
+function fail(m) { $("sum").innerHTML = `<span class="bad">${m}</span>`; $("go").disabled = true; $("go").style.display = "none"; }
+function b64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+function b64(s) { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+
+function checkTx(bytes, who) {               // decode only; never sign here
+  const tx = solanaWeb3.VersionedTransaction.deserialize(bytes);
+  const n = tx.message.header.numRequiredSignatures;
+  const signers = tx.message.staticAccountKeys.slice(0, n).map(k => k.toBase58());
+  if (tx.signatures.some(s => s.some(b => b !== 0))) throw new Error("transaction already carries a signature");
+  if (signers.length !== 1 || signers[0] !== who) throw new Error("unexpected signers " + signers.join(","));
+  return tx;
+}
+async function freshOrder() {
+  const u = ORDER + "?" + new URLSearchParams({ inputMint: P.in, outputMint: P.out, amount: P.amt, taker: P.taker,
+                                                 priorityFeeLamports: "500000", broadcastFeeType: "maxCap" });
+  const r = await fetch(u, { headers: { Accept: "application/json" } }); const j = await r.json();
+  if (!r.ok || !j.transaction) throw new Error("Jupiter: " + (j.errorMessage || j.error || r.status));
+  return j;
+}
+async function provider() {
+  for (let i = 0; i < 30; i++) {
+    const p = (window.phantom && window.phantom.solana) || (window.solana && window.solana.isPhantom && window.solana) || window.solflare;
+    if (p) return p; await new Promise(r => setTimeout(r, 100));
+  }
+  return null;
+}
+async function status(sig) {
+  const r = await fetch(RPC, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getSignatureStatuses", params: [[sig], { searchTransactionHistory: true }] }) }).then(r => r.json());
+  return r.result && r.result.value && r.result.value[0];
+}
+
+(function init() {
+  if (!B58.test(P.in || "") || !B58.test(P.out || "") || !B58.test(P.taker || "") || !/^\d+$/.test(P.amt || "")) return fail("Bad link (missing order data). Do not sign.");
+  if (!["buy", "sell"].includes(P.side)) return fail("Bad link (side). Do not sign.");
+  if (left() <= 0) return fail("This order EXPIRED. Do not sign. Ask the desk for a new link.");
+  const prev = localStorage.getItem(doneKey);
+  if (prev) { fail("Already signed on this phone (order " + P.cid + "). Not signing twice."); $("res").innerHTML = `<a href="https://solscan.io/tx/${prev}">view transaction</a>`; return; }
+  $("title").textContent = (P.side === "buy" ? "BUY " : "SELL ") + name(P.side === "buy" ? P.out : P.in);
+  $("sum").innerHTML = `You pay <b>${ui(P.amt, P.idec)} ${name(P.in)}</b><br>You get ≈ <b>${P.outq ? ui(P.outq, P.odec) : "?"} ${name(P.out)}</b>` +
+    `<br><small>coin ${P.side === "buy" ? P.out : P.in}<br>wallet ${P.taker}<br>order ${P.cid}</small>`;
+  const tick = () => { const s = left(); $("exp").innerHTML = s > 0 ? `<small>expires in ${s}s</small>` : '<span class="bad">EXPIRED – do not sign.</span>';
+                       if (s <= 0) { $("go").disabled = true; $("go").style.display = "none"; } };
+  tick(); setInterval(tick, 1000);
+  $("go").disabled = false;
+})();
+
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  try {
+    if (typeof solanaWeb3 === "undefined") throw new Error("could not load @solana/web3.js; check the connection and reload");
+    const w = await provider();
+    if (!w) { $("res").innerHTML = `<span class="bad">No wallet here.</span> <a href="https://phantom.app/ul/browse/${encodeURIComponent(location.href)}?ref=${encodeURIComponent(location.origin)}">Open this page in Phantom</a>`; return; }
+    const c = await w.connect(); const me = (c && c.publicKey ? c.publicKey : w.publicKey).toString();
+    log("wallet " + me);
+    if (me !== P.taker) throw new Error("this wallet (" + me + ") is not the desk wallet " + P.taker + ". Switch account in Phantom.");
+    if (left() <= 0) throw new Error("expired");
+    let bytes = null, outNow = P.outq;
+    const age = Date.now() / 1000 - P.t;
+    if (P.tx && P.t && age < 40) { bytes = b64u(P.tx); log("using the desk's transaction (" + Math.round(age) + "s old)"); }
+    else {
+      log("desk transaction is " + Math.round(age) + "s old: asking Jupiter for a fresh one (same coin, same amount)");
+      const j = await freshOrder(); bytes = b64(j.transaction); outNow = j.outAmount;
+      if (P.outq && BigInt(j.outAmount) * 100n < BigInt(P.outq) * 97n) throw new Error(`price moved: now ${ui(j.outAmount, P.odec)} vs quoted ${ui(P.outq, P.odec)} (more than 3% worse). Not signing.`);
+      log("fresh quote: " + ui(j.outAmount, P.odec) + " " + name(P.out));
+    }
+    const tx = checkTx(bytes, P.taker);
+    log("checked: unsigned, only signer = your wallet. Phantom will show the details; approve there.");
+    const r = await w.signAndSendTransaction(tx);
+    const sig = r.signature || r;
+    localStorage.setItem(doneKey, sig);
+    $("res").innerHTML = `<span class="ok">Sent.</span> <a href="https://solscan.io/tx/${sig}">${sig.slice(0, 12)}…</a><br>waiting for confirmation…`;
+    for (let i = 0; i < 60; i++) {
+      await new Promise(r => setTimeout(r, 2000));
+      const s = await status(sig).catch(() => null);
+      if (s && s.err) { $("res").innerHTML = `<span class="bad">Failed on chain</span> (${JSON.stringify(s.err)}). <a href="https://solscan.io/tx/${sig}">details</a>`; localStorage.removeItem(doneKey); return; }
+      if (s && (s.confirmationStatus === "confirmed" || s.confirmationStatus === "finalized")) {
+        $("res").innerHTML = `<span class="ok">✅ Confirmed.</span> <a href="https://solscan.io/tx/${sig}">${sig.slice(0, 12)}…</a><br>Go back to the chat; the desk checks it on chain.`; return; }
+    }
+    $("res").innerHTML += "<br>Not confirmed after 2 min; the desk will check on chain.";
+  } catch (e) {
+    $("res").innerHTML = `<span class="bad">${(e && e.message) || e}</span>`; $("go").disabled = left() <= 0;
+  }
+};
+</script></body></html>

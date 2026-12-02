@@ -1,0 +1,90 @@
+<!doctype html>
+<!-- Desk bracket page: ONE Phantom signature arms entry + take-profit + stop-loss (Jupiter Trigger V2 OTOCO).
+     Static, no backend, no secrets: it only runs inside the wallet's in-app browser. The WALLET signs; this page
+     never sees any private key. Flow (developers.jup.ag/docs/trigger): sign-in message -> JWT, vault, deposit/craft,
+     YOU sign the deposit tx, create order. Query: ?plan=<base64url JSON from desk/trigger.py>.
+     HOSTING: put this folder on any https static host (e.g. GitHub Pages) and set desk setting signer.page_url.
+     Set JUP_API_KEY below to a free Jupiter portal key restricted to the Trigger API (it is visible in the page; that is
+     why it must be a restricted key, never anything wallet-related). -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desk – bracket order</title>
+<script src="https://cdn.jsdelivr.net/npm/@solana/web3.js@1.98.4/lib/index.iife.min.js"
+        integrity="sha384-I45YF+S0YGWIolUyTksLk9TNtTqaDgZg8e6T1OoBoJvvFmphqYNIPZw3Kl0TkZNN" crossorigin="anonymous"></script>
+<style>body{font-family:system-ui;margin:14px;background:#111;color:#eee;max-width:560px}button{font-size:18px;padding:12px 16px;margin:8px 0;width:100%}
+.bad{color:#f66;font-weight:700}.ok{color:#6f6}pre{white-space:pre-wrap;word-break:break-all;background:#1c1c1c;padding:8px}small{color:#aaa}</style></head>
+<body><h3>Bracket order</h3><div id="sum">loading…</div><div id="exp"></div>
+<button id="go" disabled>Connect wallet & sign</button><pre id="log"></pre>
+<script>
+const JUP_API_KEY = "";                       // <- paste your restricted Jupiter key when hosting
+const BASE = "https://api.jup.ag/trigger/v2", RPC = "https://api.mainnet-beta.solana.com";
+const $ = id => document.getElementById(id), log = t => { $("log").textContent += t + "\n"; };
+const A = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+const b58 = u8 => { let n = 0n; for (const b of u8) n = n * 256n + BigInt(b); let s = ""; while (n > 0n) { s = A[Number(n % 58n)] + s; n /= 58n; }
+  for (const b of u8) { if (b === 0) s = "1" + s; else break; } return s; };
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = u8 => btoa(String.fromCharCode(...u8));
+let plan; try { plan = JSON.parse(atob(new URLSearchParams(location.search).get("plan").replace(/-/g, "+").replace(/_/g, "/"))); } catch (e) {}
+function fail(m) { $("sum").innerHTML = `<span class="bad">${m}</span>`; $("go").disabled = true; }
+const pay = plan && (plan.pay_mint === "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" ? "USDC" : "SOL");
+function summary() {
+  const j = ms => new Date(ms).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" }) + " JST";
+  const head = plan.kind === "otoco" ? `Buy <b>${plan.symbol}</b> with <b>${plan.deposit_ui} ${pay}</b> (~$${plan.deposit_usd}) when its price goes below <b>$${plan.entry_usd}</b> (now $${plan.price}). If it fills, automatically ` : `For your <b>${plan.symbol}</b>: `;
+  return head + `take profit at <b>$${plan.tp_usd}</b> (x${plan.tp_x}) or stop loss at <b>$${plan.sl_usd}</b> (-${plan.stop_pct}%), whichever first. Orders expire ${j(plan.expires_at_ms)}.<br><small>Coin ${plan.mint}<br>Your ${pay} goes into your Jupiter vault until the orders end. Stop-loss is not guaranteed on thin coins.</small>`;
+}
+function check() {
+  if (!plan || plan.v !== 1) return fail("Bad link: no plan.");
+  if (Date.now() / 1000 > plan.sign_by) return fail("EXPIRED — do not sign. The desk ignores this request.");
+  if (!(plan.tp_usd > plan.sl_usd && plan.sl_usd > 0)) return fail("Bad plan: take-profit must be above stop-loss.");
+  if (plan.kind === "otoco" && !(plan.sl_usd < plan.entry_usd && plan.entry_usd < plan.tp_usd)) return fail("Bad plan: entry outside TP/SL.");
+  if (plan.kind === "otoco" && plan.deposit_usd < 10) return fail("Bad plan: Jupiter minimum is $10.");
+  if (!JUP_API_KEY) log("No Jupiter API key on this page: keyless access (rate limited). 2026-12-02: keyless /auth/challenge answered 200.");
+  $("sum").innerHTML = summary(); $("go").disabled = false;
+  setInterval(() => { const s = Math.floor(plan.sign_by - Date.now() / 1000); $("exp").innerHTML = s > 0 ? `sign within ${s}s` : '<span class="bad">EXPIRED — do not sign</span>'; if (s <= 0) $("go").disabled = true; }, 1000);
+}
+async function api(path, opts = {}, token) {
+  const r = await fetch(BASE + path, { ...opts, headers: { "Content-Type": "application/json", ...(JUP_API_KEY ? { "x-api-key": JUP_API_KEY } : {}), ...(token ? { Authorization: "Bearer " + token } : {}) } });
+  const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { j = { raw: t }; }
+  if (!r.ok) throw new Error(`${path} ${r.status}: ${t.slice(0, 300)}`); return j;
+}
+async function tokenBalance(owner, mint) {
+  const r = await fetch(RPC, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getTokenAccountsByOwner", params: [owner, { mint }, { encoding: "jsonParsed" }] }) }).then(r => r.json());
+  return (r.result.value || []).reduce((s, a) => s + BigInt(a.account.data.parsed.info.tokenAmount.amount), 0n);
+}
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  try {
+    const prov = (window.phantom && window.phantom.solana) || window.solana || window.solflare;
+    if (!prov) throw new Error("No wallet found: open this link inside Phantom's browser");
+    const { publicKey } = await prov.connect(); const owner = publicKey.toString(); log("wallet " + owner);
+    // 1) sign-in message (proves you own the address; cannot move funds)
+    const ch = await api("/auth/challenge", { method: "POST", body: JSON.stringify({ walletPubkey: owner, type: "message" }) });
+    if (!ch.challenge || !ch.challenge.startsWith("Sign this message to authenticate with Jupiter")) throw new Error("unexpected challenge text");
+    const sm = await prov.signMessage(new TextEncoder().encode(ch.challenge), "utf8");
+    const ver = await api("/auth/verify", { method: "POST", body: JSON.stringify({ type: "message", walletPubkey: owner, signature: b58(sm.signature), authMode: "access_refresh" }) });
+    const tok = ver.accessToken; log("signed in");
+    // 2) vault
+    try { await api("/vault", {}, tok); } catch (e) { await api("/vault/register", {}, tok); }
+    // 3) craft the deposit (the ONE transaction you sign)
+    let amount = plan.kind === "otoco" ? String(plan.deposit_raw) : String(plan.input_raw || await tokenBalance(owner, plan.mint));
+    if (amount === "0") throw new Error("nothing to protect: no token balance");
+    const craft = plan.kind === "otoco"
+      ? { inputMint: plan.pay_mint, outputMint: plan.mint, userAddress: owner, amount, orderType: "price", orderSubType: "otoco" }
+      : { inputMint: plan.mint, outputMint: plan.pay_mint, userAddress: owner, amount, orderType: "price", orderSubType: "oco" };
+    const dep = await api("/deposit/craft", { method: "POST", body: JSON.stringify(craft) }, tok);
+    if (dep.amount !== amount || dep.mint !== craft.inputMint) throw new Error("deposit does not match the plan: aborted");
+    const tx = solanaWeb3.VersionedTransaction.deserialize(b64d(dep.transaction));
+    if (tx.message.header.numRequiredSignatures !== 1 || tx.message.staticAccountKeys[0].toString() !== owner) throw new Error("deposit tx needs other signers: aborted");
+    // 4) YOU sign in Phantom (check the preview), then create the order
+    const signed = await prov.signTransaction(tx);
+    const common = { depositRequestId: dep.requestId, depositSignedTx: b64e(signed.serialize()), userPubkey: owner, tpPriceUsd: plan.tp_usd, slPriceUsd: plan.sl_usd,
+                     tpSlippageBps: plan.tp_slippage_bps, slSlippageBps: plan.sl_slippage_bps, expiresAt: plan.expires_at_ms };
+    const body = plan.kind === "otoco"
+      ? { orderType: "otoco", ...common, inputMint: plan.pay_mint, outputMint: plan.mint, inputAmount: amount, triggerMint: plan.mint, triggerCondition: "below", triggerPriceUsd: plan.entry_usd }
+      : { orderType: "oco", ...common, inputMint: plan.mint, outputMint: plan.pay_mint, inputAmount: amount, triggerMint: plan.mint };
+    const o = await api("/orders/price", { method: "POST", body: JSON.stringify(body) }, tok);
+    $("sum").innerHTML = `<span class="ok">Order armed.</span> id ${o.id}<br>deposit tx <a href="https://solscan.io/tx/${o.txSignature}">${(o.txSignature || "").slice(0, 12)}…</a><br>Manage it at <a href="https://jup.ag/limit">jup.ag/limit</a>.`;
+    log(JSON.stringify(o));
+  } catch (e) { log("ERROR: " + e.message); $("sum").innerHTML += `<br><span class="bad">${e.message}</span>`; $("go").disabled = false; }
+};
+check();
+</script></body></html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- Optional phone signer page for the desk (no secrets, static). Host it on any https static host
+     (e.g. GitHub Pages) and set `signer.page_url` to its URL. Opened inside Phantom/Solflare's in-app
+     browser via the link in the Telegram message. The Jupiter Plugin builds a fresh swap, the WALLET
+     signs it; this page never sees a key. Query: sell, buy (mints), amount (UI units, buy only), exp (unix s),
+     cid (order id), side. Expired requests are refused. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desk – sign swap</title>
+<script src="https://plugin.jup.ag/plugin-v1.js" data-preload defer></script>
+<style>body{font-family:system-ui;margin:12px;background:#111;color:#eee}#info{margin-bottom:8px}#jup{min-height:560px}
+.bad{color:#f66;font-weight:700}.ok{color:#6f6}</style></head>
+<body><div id="info">loading…</div><div id="jup"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const sell = q.get("sell"), buy = q.get("buy"), amount = q.get("amount"), exp = Number(q.get("exp") || 0), cid = q.get("cid") || "", side = q.get("side") || "";
+const B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const info = document.getElementById("info");
+function left(){ return Math.floor(exp - Date.now()/1000); }
+if (!B58.test(sell || "") || !B58.test(buy || "")) { info.innerHTML = '<span class="bad">Bad link: missing coin address.</span>'; }
+else if (left() <= 0) { info.innerHTML = '<span class="bad">This request EXPIRED. Do not sign. The desk ignores it.</span>'; }
+else {
+  const tick = () => { const s = left(); info.innerHTML = s > 0 ? `<span class="ok">${side.toUpperCase()} order ${cid}</span> · expires in ${s}s<br>sell ${sell}<br>buy ${buy}`
+      : '<span class="bad">EXPIRED – do not sign.</span>'; if (s <= 0) document.getElementById("jup").remove(); };
+  tick(); setInterval(tick, 1000);
+  window.addEventListener("load", () => window.Jupiter.init({
+    displayMode: "integrated", integratedTargetId: "jup",
+    formProps: { initialInputMint: sell, initialOutputMint: buy, fixedMint: buy,
+                 ...(amount ? { initialAmount: amount, fixedAmount: true } : {}) },
+  }));
+}
+</script></body></html>
